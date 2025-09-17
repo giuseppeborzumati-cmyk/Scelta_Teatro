@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISTCG Primo Levi - Vota il tuo Spettacolo!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #845ef7, #5c7cfa);
+            color: #ffffff;
+            overflow: auto;
+        }
+        .bg-balls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: moveBalls 20s infinite;
+        }
+        .ball:nth-child(1) { width: 80px; height: 80px; background-color: #f7a23c; top: 10%; left: 20%; animation-delay: 0s; }
+        .ball:nth-child(2) { width: 120px; height: 120px; background-color: #ef476f; top: 50%; left: 70%; animation-delay: 5s; }
+        .ball:nth-child(3) { width: 60px; height: 60px; background-color: #06d6a0; top: 80%; left: 40%; animation-delay: 10s; }
+        .ball:nth-child(4) { width: 90px; height: 90px; background-color: #118ab2; top: 30%; left: 90%; animation-delay: 15s; }
+        .ball:nth-child(5) { width: 100px; height: 100px; background-color: #ffd166; top: 90%; left: 10%; animation-delay: 20s; }
+
+        @keyframes moveBalls {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(45deg); }
+            50% { transform: translateY(0) rotate(90deg); }
+            75% { transform: translateY(30px) rotate(135deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1s ease-in-out;
+        }
+        .btn-class {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn-class:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .logo-animation {
+            animation: logoPulse 2s infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .results-btn {
+            background-color: #ff6347;
+            transition: all 0.3s ease;
+        }
+        .results-btn:hover {
+            background-color: #ff4d32;
+            transform: scale(1.05);
+        }
+        .info-btn, .back-btn {
+            background-color: #2196f3;
+            transition: all 0.3s ease;
+        }
+        .info-btn:hover, .back-btn:hover {
+            background-color: #1a88e6;
+            transform: scale(1.05);
+        }
+        .show-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .show-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        .vote-btn {
+            background-color: #06d6a0;
+            transition: all 0.3s ease;
+        }
+        .vote-btn:hover {
+            background-color: #05a380;
+            transform: scale(1.05);
+        }
+        .table-container {
+            max-height: 50vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        th, td {
+            white-space: nowrap;
+        }
+        .reset-btn {
+            background-color: #f44336;
+            transition: all 0.3s ease;
+        }
+        .reset-btn:hover {
+            background-color: #d32f2f;
+            transform: scale(1.05);
+        }
+        .hide {
+            display: none;
+        }
+        .message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            background-color: #06d6a0;
+            color: white;
+            z-index: 1000;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: fadeinout 4s forwards;
+        }
+        @keyframes fadeinout {
+            0%, 100% { opacity: 0; visibility: hidden; }
+            10%, 90% { opacity: 1; visibility: visible; }
+        }
+        .class-select {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.2rem;
+        }
+        .class-select option {
+            background-color: #5c7cfa;
+            color: white;
+        }
+        .counter {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd166;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .results-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="bg-balls">
+        <div class="ball"></div>
+        <div class="ball"></div>
+        <div class="ball"></div>
+        <div class="ball"></div>
+        <div class="ball"></div>
+    </div>
+    
+    <!-- Dynamic feedback message -->
+    <div id="message-box" class="message-box hide"></div>
+
+    <div id="main-container" class="container p-6 sm:p-10 w-full max-w-2xl text-center">
+        <div id="home-view" class="">
+            <div class="flex flex-col items-center mb-6">
+                <img src="Levi.png" class="w-24 h-24 mb-4 rounded-full border-4 border-white logo-animation">
+                <h1 class="text-3xl sm:text-4xl font-extrabold mb-2 text-white drop-shadow-md">ISTCG Primo Levi</h1>
+                <h2 class="text-lg sm:text-xl font-medium text-gray-200">Teatro a Scuola</h2>
+            </div>
+
+            <div id="step-class" class="fade-in">
+                <p class="text-center text-lg mb-6 text-gray-100 font-semibold">Seleziona la tua classe:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <button onclick="showForm('biennio')" class="btn-class p-5 rounded-2xl font-bold text-center">
+                        <i class="fas fa-school text-2xl mb-2"></i><br>Biennio
+                    </button>
+                    <button onclick="showForm('triennio')" class="btn-class p-5 rounded-2xl font-bold text-center">
+                        <i class="fas fa-graduation-cap text-2xl mb-2"></i><br>Triennio
+                    </button>
+                    <button onclick="showForm('quinte')" class="btn-class p-5 rounded-2xl font-bold text-center">
+                        <i class="fas fa-user-graduate text-2xl mb-2"></i><br>Quinte
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button onclick="showPassword('results')" class="results-btn inline-block px-8 py-4 rounded-full font-bold shadow-lg">
+                    <i class="fas fa-list-ul mr-2"></i>Vedi i risultati
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password view -->
+    <div id="password-view" class="container hide p-6 sm:p-10 w-full max-w-sm">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Accesso Protetto</h1>
+        <p id="password-message" class="text-center mb-4 text-gray-200">Inserisci la password per continuare.</p>
+        <input type="password" id="password-input" class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white w-full focus:outline-none focus:ring-2 focus:ring-white mb-4" placeholder="Password" required>
+        <p id="password-error" class="text-center text-red-300 font-semibold mb-4 hide">Password errata. Riprova.</p>
+        <div class="flex justify-center space-x-4">
+            <button onclick="checkPassword()" class="vote-btn px-6 py-3 rounded-full font-bold shadow-lg">Conferma</button>
+            <button onclick="showHome()" class="back-btn px-6 py-3 rounded-full font-bold shadow-lg">Annulla</button>
+        </div>
+    </div>
+
+    <!-- Forms for each class -->
+    <div id="biennio-form-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per il Biennio</h1>
+        <p class="text-center mb-4 text-gray-200">
+            Scegli uno dei seguenti spettacoli e compila il modulo.
+        </p>
+        <div class="flex justify-center mb-8">
+            <button onclick="showInfo('biennio')" class="info-btn px-6 py-3 rounded-full font-bold shadow-lg">
+                <i class="fas fa-info-circle mr-2"></i>Maggiori informazioni sugli spettacoli
+            </button>
+        </div>
+        <form id="biennioForm" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" id="nome_biennio" name="nome" placeholder="Nome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+                <input type="text" id="cognome_biennio" name="cognome" placeholder="Cognome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+            </div>
+            <select id="classe_biennio" name="classe" required class="w-full p-3 rounded-lg class-select focus:outline-none focus:ring-2 focus:ring-white">
+                <option value="" disabled selected>Seleziona la tua classe...</option>
+                <!-- Classes will be populated by JS -->
+            </select>
+            <div class="space-y-4">
+                <p class="text-lg font-semibold text-gray-100">Seleziona uno spettacolo:</p>
+                <div class="grid grid-cols-1 gap-6">
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Quel ramo sul lago di Como" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Quel ramo sul lago di Como</h3>
+                            <p class="text-sm text-gray-300">
+                                Una parodia moderna de "I Promessi Sposi" che trasforma un classico in un'esperienza comica e irriverente. Il potere della comicità come veicolo di apprendimento e ragionamento, per una storia che non è più solo studio, ma pura, spassosa ribellione.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Marco Big Mac" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Marco Big Mac</h3>
+                            <p class="text-sm text-gray-300">
+                                Una messa in scena coinvolgente e terribilmente attuale che racconta le storie di chi vive la condizione di vittima e carnefice del bullismo e della discriminazione. Un fenomeno dove ragazzi e ragazze ne diventano tristemente gli attori.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Teatro al trancio" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Teatro al trancio</h3>
+                            <p class="text-sm text-gray-300">
+                                Un viaggio comico-parodistico nella storia del teatro. Cosa accadrebbe se Romeo e Giulietta si ribellassero al loro destino? Questo spettacolo ricco di musica, colore e vitalità, ti farà capire i fenomeni fondamentali del teatro, in un modo del tutto inaspettato.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <p class="text-lg font-semibold text-gray-100">Scrivi un commento (facoltativo):</p>
+            <textarea id="motivazione_biennio" name="motivazione" rows="4" placeholder="Perché hai scelto questo spettacolo?" class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white w-full focus:outline-none focus:ring-2 focus:ring-white"></textarea>
+            <button type="submit" class="vote-btn w-full py-3 rounded-full font-bold shadow-lg"><i class="fas fa-check mr-2"></i>Invia la tua preferenza</button>
+        </form>
+        <div class="mt-8">
+            <button onclick="showHome()" class="back-btn px-6 py-3 rounded-full font-bold shadow-lg"><i class="fas fa-arrow-left mr-2"></i>Torna indietro</button>
+        </div>
+    </div>
+
+    <div id="triennio-form-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per il Triennio</h1>
+        <p class="text-center mb-4 text-gray-200">Scegli uno dei seguenti spettacoli e compila il modulo.</p>
+        <div class="flex justify-center mb-8">
+            <button onclick="showInfo('triennio')" class="info-btn px-6 py-3 rounded-full font-bold shadow-lg"><i class="fas fa-info-circle mr-2"></i>Maggiori informazioni sugli spettacoli</button>
+        </div>
+        <form id="triennioForm" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" id="nome_triennio" name="nome" placeholder="Nome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+                <input type="text" id="cognome_triennio" name="cognome" placeholder="Cognome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+            </div>
+            <select id="classe_triennio" name="classe" required class="w-full p-3 rounded-lg class-select focus:outline-none focus:ring-2 focus:ring-white">
+                <option value="" disabled selected>Seleziona la tua classe...</option>
+                <!-- Classes will be populated by JS -->
+            </select>
+            <div class="space-y-4">
+                <p class="text-lg font-semibold text-gray-100">Seleziona uno spettacolo:</p>
+                <div class="grid grid-cols-1 gap-6">
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Slow" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Slow</h3>
+                            <p class="text-sm text-gray-300">
+                                Uno spettacolo che affronta le drammatiche conseguenze di una forte carenza al senso di affettività e rispetto. Cerca, nel suo piccolo, un collegamento con il giovane pubblico per riportare sul tavolo della discussione i temi inerenti agli atti violenti e alle loro cause, come la violenza sulle donne e di genere.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Grand Tour" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Grand Tour</h3>
+                            <p class="text-sm text-gray-300">
+                                Una produzione dal titolo drammaticamente e volutamente cinico. Questo spettacolo, attraverso emozioni e sogni, esperienze drammatiche e luoghi comuni, racconta il dramma di coloro che migrano verso luoghi sconosciuti alla ricerca di dignità e sicurezza. Un'esperienza teatrale amara e grottesca che va dritta al cuore.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Followers" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">Followers</h3>
+                            <p class="text-sm text-gray-300">
+                                Un luogo sospeso ed immersivo dove due personaggi si confrontano per l'emancipazione delle loro idee, mentre la dipendenza aleggia come uno spettro. Uno spettacolo che usa svariati linguaggi scenici e simbolici per dare luce a tutte le sfumature della nuova e pericolosa dipendenza dai social.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <p class="text-lg font-semibold text-gray-100">Scrivi un commento (facoltativo):</p>
+            <textarea id="motivazione_triennio" name="motivazione" rows="4" placeholder="Perché hai scelto questo spettacolo?" class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white w-full focus:outline-none focus:ring-2 focus:ring-white"></textarea>
+            <button type="submit" class="vote-btn w-full py-3 rounded-full font-bold shadow-lg"><i class="fas fa-check mr-2"></i>Invia la tua preferenza</button>
+        </form>
+        <div class="mt-8">
+            <button onclick="showHome()" class="back-btn px-6 py-3 rounded-full font-bold shadow-lg"><i class="fas fa-arrow-left mr-2"></i>Torna indietro</button>
+        </div>
+    </div>
+
+    <div id="quinte-form-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per le Quinte</h1>
+        <p class="text-center mb-4 text-gray-200">Scegli uno dei seguenti spettacoli e compila il modulo.</p>
+        <div class="flex justify-center mb-8">
+            <button onclick="showInfo('quinte')" class="info-btn px-6 py-3 rounded-full font-bold shadow-lg"><i class="fas fa-info-circle mr-2"></i>Maggiori informazioni sugli spettacoli</button>
+        </div>
+        <form id="quinteForm" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" id="nome_quinte" name="nome" placeholder="Nome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+                <input type="text" id="cognome_quinte" name="cognome" placeholder="Cognome" required class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white focus:outline-none focus:ring-2 focus:ring-white">
+            </div>
+            <select id="classe_quinte" name="classe" required class="w-full p-3 rounded-lg class-select focus:outline-none focus:ring-2 focus:ring-white">
+                <option value="" disabled selected>Seleziona la tua classe...</option>
+                <!-- Classes will be populated by JS -->
+            </select>
+            <div class="space-y-4">
+                <p class="text-lg font-semibold text-gray-100">Seleziona uno spettacolo:</p>
+                <div class="grid grid-cols-1 gap-6">
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="La Banalità del male" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-white mb-1">La Banalità del male</h3>
+                            <p class="text-sm text-gray-300">
+                                Uno spettacolo che svela la gelida sistematicità del genocidio nazista, prendendo spunto dal saggio di Hannah Arendt. Quando il male agisce in maniera sistematica, perde di spessore e profondità, sgretolando l'orrore del fatto concreto. Una produzione che ti farà riflettere.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Il Naufrago" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-bold text-white mb-1">Il Naufrago</h3>
+                            <p class="text-sm text-gray-300">
+                                Uno spettacolo gotico e spiazzante, liberamente ispirato a "Il naufrago Valdemaro" di Italo Calvino. Un'opera che invita a scovare la pantomima degli usi e costumi della società per percepire una verità scomoda ma importante: la realizzazione di sé passa attraverso la realtà, per quanto complicata.
+                            </p>
+                        </div>
+                    </label>
+                    <label class="show-card p-5 cursor-pointer flex items-center">
+                        <input type="radio" name="spettacolo" value="Il mio nome è 'Nessuno' (l'Odissea di Omero)" class="mr-4">
+                        <div>
+                            <h3 class="font-bold text-bold text-white mb-1">Il mio nome è 'Nessuno' (l'Odissea di Omero)</h3>
+                            <p class="text-sm text-gray-300">
+                                Il viaggio di Ulisse come metafora della vita, tra ricerca del nuovo e mille esperienze. L'anti-eroe per eccellenza affronta eroicamente la sua esistenza in questa versione divertente e assurda del caposaldo della letteratura mondiale.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <p class="text-lg font-semibold text-gray-100">Scrivi un commento (facoltativo):</p>
+            <textarea id="motivazione_quinte" name="motivazione" rows="4" placeholder="Perché hai scelto questo spettacolo?" class="p-3 rounded-lg bg-white/20 placeholder-gray-300 text-white w-full focus:outline-none focus:ring-2 focus:ring-white"></textarea>
+            <button type="submit" class="vote-btn w-full py-3 rounded-full font-bold shadow-lg"><i class="fas fa-check mr-2"></i>Invia la tua preferenza</button>
+        </form>
+        <div class="mt-8">
+            <button onclick="showHome()" class="back-btn px-6 py-3 rounded-full font-bold shadow-lg"><i class="fas fa-arrow-left mr-2"></i>Torna indietro</button>
+        </div>
+    </div>
+
+    <!-- Info pages for each class with detailed content -->
+    <div id="biennio-info-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per il Biennio</h1>
+        <p class="text-center mb-8 text-gray-200">
+            Qui trovi tutte le informazioni sui tre spettacoli proposti per il biennio.
+        </p>
+        <div class="space-y-8">
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Quel ramo sul lago di Como</h2>
+                <p class="text-gray-300 mb-4">
+                    I Promessi Sposi sono il romanzo più famoso del Manzoni ma nello stesso tempo è ritenuta, solitamente, un'opera di scarsa "digeribilità" per tutti gli studenti. Noi li sfidiamo a ricredersi con uno spettacolo che, senza abbandonare i contenuti del romanticismo italiano e la filosofia manzoniana, sostiene la storia attraverso la parodia e la comicità, strizzando l'occhio alla loro contemporaneità con un filo di irriverenza. Il potere della comicità come veicolo di apprendimento e ragionamento.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Genere:</strong> Commedia, Parodia</p>
+                    <p><strong>Durata:</strong> Circa 60 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Se pensi che 'I Promessi Sposi' sia solo un libro noioso, questo spettacolo ti farà cambiare idea! Attori bravissimi e tanta comicità per un ripasso originale e spassoso. Un'esperienza che unisce cultura e puro divertimento. Ideale per un ripasso alternativo e divertente del capolavoro manzoniano, con battute attuali e un ritmo incalzante.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Marco Big Mac</h2>
+                <p class="text-gray-300 mb-4">
+                    La storia di Marco, detto Big Mac per la sua fisicità, si intreccia a tante altre storie di ragazzi e ragazze che hanno vissuto e vivono tutt'ora la triste condizione di vittime del fenomeno del bullismo e della discriminazione. Ma non solo vittime, anche i carnefici danno vita a questa messa in scena particolare, coinvolgente e terribilmente attuale. Un fenomeno dove ragazzi e ragazze ne diventano tristemente gli attori.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> Le dinamiche del bullismo e le conseguenze emotive.</p>
+                    <p><strong>Genere:</strong> Drammatico, Sociale</p>
+                    <p><strong>Durata:</strong> Circa 60 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Il bullismo è un problema serio, ma questo spettacolo ne parla con delicatezza e senza retorica. Ti aiuterà a capire meglio le dinamiche, a riconoscere i segnali e a riflettere su come affrontare queste situazioni. Un'occasione per crescere e diventare più consapevoli. Un'opera toccante che affronta un tema cruciale per i ragazzi, offrendo spunti di riflessione e sensibilizzazione.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Teatro al trancio</h2>
+                <p class="text-gray-300 mb-4">
+                    ... e se un giorno Romeo e Giulietta, i due tragici amanti, decidessero di ribellarsi al loro triste destino teatrale? Cosa accadrebbe nella storia del teatro? Un viaggio comico-parodistico nella storia del teatro, da quello greco ai giorni nostri. Uno spettacolo ricco di musica colore e vitalità; un contenitore di nozioni didattiche importanti per capire i fenomeni fondamentali della storia dello spettacolo e del teatro con alcuni dei suoi protagonisti.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Genere:</strong> Commedia, Musicale</p>
+                    <p><strong>Durata:</strong> Circa 60 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Sei pronto per una lezione di storia del teatro che ti farà morire dal ridere? Con musiche e sketch divertenti, questo spettacolo ti farà scoprire i grandi classici in modo inaspettato. Il modo migliore per imparare divertendosi! Perfetto per chi ama la storia e la musica, presentato in una chiave ironica e leggera che renderà l'apprendimento un piacere.
+                </p>
+            </div>
+        </div>
+        <div class="mt-8 text-center">
+            <button onclick="showForm('biennio')" class="back-btn px-8 py-4 rounded-full font-bold shadow-lg">
+                <i class="fas fa-arrow-left mr-2"></i>Torna al questionario
+            </button>
+        </div>
+    </div>
+
+    <div id="triennio-info-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per il Triennio</h1>
+        <p class="text-center mb-8 text-gray-200">
+            Qui trovi tutte le informazioni sui tre spettacoli proposti per il triennio.
+        </p>
+        <div class="space-y-8">
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Slow</h2>
+                <p class="text-gray-300 mb-4">
+                    Femminicidi, violenza di genere, violenza sulle donne: questi sono le drammatiche conseguenze di una forte carenza al senso di affettività, al rispetto e all'isolamento sociale. Gli ultimi decenni sono stati scenario di un drammatico e ormai radicato impoverimento culturale che siamo chiamati a combattere ogni giorno. Questo spettacolo cerca, nel suo piccolo, un collegamento con il giovane pubblico per riportare sul tavolo della discussione i temi inerenti agli atti violenti e alle loro cause.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> Lotta alla violenza sulle donne, violenza di genere.</p>
+                    <p><strong>Genere:</strong> Drammatico, Sociale</p>
+                    <p><strong>Durata:</strong> Circa 70 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Uno spettacolo potente e attuale che non ti lascerà indifferente. Affronta temi complessi con sensibilità e onestà, spingendoti a riflettere su questioni sociali cruciali. Un'opportunità per guardare la realtà con occhi nuovi. Un testo potente che stimola una riflessione profonda su temi molto attuali e spesso trascurati.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Grand Tour</h2>
+                <p class="text-gray-300 mb-4">
+                    Una produzione dal titolo drammaticamente e volutamente cinico. Nel XVIII secolo il Grand Tour era un lungo viaggio nell'Europa continentale intrapreso dai ricchi dell'aristocrazia europea, oggi questo lungo viaggio è tutt'altra cosa. Uno spettacolo che, attraverso emozioni e sogni vissuti, drammatiche esperienze, pericolosi luoghi comuni e strumentalizzazioni politiche, racconta il dramma di coloro che migrano verso luoghi sconosciuti alla ricerca di dignità, sicurezza e soppravvivenza. Un'esperienza teatrale amara e grottesca che va dritta al cuore.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> Immigrazione, mercificazione e pregiudizio.</p>
+                    <p><strong>Genere:</strong> Drammatico, Grottesco</p>
+                    <p><strong>Durata:</strong> Circa 70 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Con un tocco di grottesco e tanta umanità, questo spettacolo ti porterà in un viaggio emozionante. È un racconto che va oltre i pregiudizi, mostrandoti la storia di chi cerca un futuro migliore. Una vera lezione di empatia. Un'opera che unisce il dramma alla satira, offrendo una prospettiva unica e commovente sulla condizione dei migranti.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Followers</h2>
+                <p class="text-gray-300 mb-4">
+                    Un luogo sospeso ed immersivo: due personaggi si confrontano per la emancipazione delle loro idee, mentre la dipendenza aleggia come uno spettro, sempre pronto a prendere il sopravvento spezzando il dibattito. Uno spettacolo teatrale, che utilizza svariati linguaggi scenici e simbolici per dare luce a tutte le sfumature nascoste della nuova e pericolosa dipendenza.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> La dipendenza da social media e la ricerca della propria identità.</p>
+                    <p><strong>Genere:</strong> Commedia, Sociale</p>
+                    <p><strong>Durata:</strong> Circa 70 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Sei sempre online? Allora questo spettacolo fa per te! Affronta in modo intelligente e divertente le sfide del mondo digitale, invitandoti a riflettere sul tuo rapporto con i social. Un'esperienza utile e divertente. Ideale per i ragazzi di oggi, questo spettacolo usa un linguaggio moderno per far riflettere sulle insidie del mondo digitale.
+                </p>
+            </div>
+        </div>
+        <div class="mt-8 text-center">
+            <button onclick="showForm('triennio')" class="back-btn px-8 py-4 rounded-full font-bold shadow-lg"><i class="fas fa-arrow-left mr-2"></i>Torna al questionario</button>
+        </div>
+    </div>
+
+    <div id="quinte-info-view" class="container hide p-6 sm:p-10 w-full max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Spettacoli per le Quinte</h1>
+        <p class="text-center mb-8 text-gray-200">
+            Qui trovi tutte le informazioni sui tre spettacoli proposti per le quinte.
+        </p>
+        <div class="space-y-8">
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">La Banalità del male</h2>
+                <p class="text-gray-300 mb-4">
+                    Uno spettacolo che svela la gelida sistematicità del genocidio nazista, prendendo spunto dal saggio di Hannah Arendt. Quando il male agisce in maniera sistematica, perde di spessore e profondità, sgretolando l'orrore del fatto concreto. Una produzione che ti farà riflettere.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> La gelida sistematicità del genocidio nazista.</p>
+                    <p><strong>Genere:</strong> Storico, Drammatico</p>
+                    <p><strong>Durata:</strong> Circa 80 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Sei pronto per una riflessione profonda e necessaria? Questo spettacolo ti farà guardare un pezzo di storia in modo nuovo, invitandoti a pensare al ruolo di ognuno di noi di fronte all'ingiustizia. Un'esperienza che lascia il segno. Un'esperienza teatrale di grande spessore che ripercorre un tema storico fondamentale, invitando a una profonda riflessione.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Il Naufrago</h2>
+                <p class="text-gray-300 mb-4">
+                    Liberamente ispirato da "Il naufrago Valdemaro" di Italo Calvino. Uno spettacolo gotico e spiazzante. Tra illusioni e menzogne che si celano dietro a un progresso volto alla mercificazione delle nuove generazioni, l'obiettivo è scovare la pantomima degli usi e costumi della società per percepire una verità scomoda ma importante: la realizzazione di se stessi passa attraverso la realtà per quanto possa essere complicata.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> La consapevolezza di se stessi tra sogni e rimpianti.</p>
+                    <p><strong>Genere:</strong> Gotico, Surrealista</p>
+                    <p><strong>Durata:</strong> Circa 80 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Preparati a un'esperienza teatrale diversa da tutte le altre. Questo spettacolo ti trascinerà in un mondo onirico e misterioso, facendoti interrogare su cosa è reale e cosa no. Un vero capolavoro che stimola la mente e le emozioni. Un viaggio onirico e affascinante, perfetto per chi cerca uno spettacolo che vada oltre il convenzionale e che sfidi la propria percezione della realtà.
+                </p>
+            </div>
+            <div class="show-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Il mio nome è 'Nessuno' (l'Odissea di Omero)</h2>
+                <p class="text-gray-300 mb-4">
+                    Il viaggio di Ulisse e i personaggi dell'Odissea sono la più grande metafora del viaggio della vita. La ricerca del nuovo, la misura della distanza, la sfida al confronto, ostacoli e mille esperienze. L'anti-eroe per eccellenza che tra mille imprevisti affronta eroicamente la sua esistenza con curiosità ed impegno. Caposaldo della letteratura mondiale, qui riproposta in una versione divertente e assurda in un'ora e mezza di colpi di scena e improbabili situazioni.
+                </p>
+                <div class="mb-4 text-gray-200 text-sm font-light">
+                    <p><strong>Tema didattico:</strong> L'Odissea, i suoi protagonisti, il tema del viaggio.</p>
+                    <p><strong>Genere:</strong> Commedia, Parodia</p>
+                    <p><strong>Durata:</strong> Circa 80 minuti</p>
+                </div>
+                <h3 class="text-xl font-semibold text-yellow-300 mb-2">Perché dovresti vederlo?</h3>
+                <p class="text-gray-300">
+                    Chi dice che i classici sono noiosi? Questo spettacolo trasforma l'Odissea in una commedia esilarante. Un modo geniale per ripassare un'opera fondamentale della letteratura in modo leggero e divertente, senza perdere la sua importanza. Una brillante reinterpretazione di un classico che dimostra come la cultura possa essere accessibile e incredibilmente divertente.
+                </p>
+            </div>
+        </div>
+        <div class="mt-8 text-center">
+            <button onclick="showForm('quinte')" class="back-btn px-8 py-4 rounded-full font-bold shadow-lg"><i class="fas fa-arrow-left mr-2"></i>Torna al questionario</button>
+        </div>
+    </div>
+
+    <!-- Results view -->
+    <div id="results-view" class="container hide p-6 sm:p-10 w-full max-w-4xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white drop-shadow-md">Risultati Voti</h1>
+        <div class="results-grid">
+            <div id="global-charts-section" class="bg-white/20 p-6 rounded-xl shadow-lg hidden">
+                <h2 class="text-xl font-bold text-white mb-4 text-center">Risultati per Biennio, Triennio e Quinte</h2>
+                <div class="flex flex-col space-y-8 justify-center items-center">
+                    <div class="w-full">
+                        <h3 class="text-lg font-bold text-white mb-2 text-center">Biennio</h3>
+                        <canvas id="biennioChart" class="w-48 h-48 mx-auto"></canvas>
+                    </div>
+                    <div class="w-full">
+                        <h3 class="text-lg font-bold text-white mb-2 text-center">Triennio</h3>
+                        <canvas id="triennioChart" class="w-48 h-48 mx-auto"></canvas>
+                    </div>
+                    <div class="w-full">
+                        <h3 class="text-lg font-bold text-white mb-2 text-center">Quinte</h3>
+                        <canvas id="quinteChart" class="w-48 h-48 mx-auto"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="space-y-8">
+                <div id="class-results-section" class="bg-white/20 p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-bold text-white mb-4 text-center">Risultati per Classe</h2>
+                    <select id="class-select-results" class="w-full p-3 rounded-lg class-select mb-4 focus:outline-none focus:ring-2 focus:ring-white">
+                        <option value="" disabled selected>Seleziona una classe per vedere i risultati...</option>
+                    </select>
+                    <div id="class-chart-container" class="mt-4 hidden flex flex-col items-center">
+                        <div class="text-center mb-4">
+                            <p class="text-gray-200">Voti totali per questa classe:</p>
+                            <p id="vote-counter" class="counter">0</p>
+                        </div>
+                        <canvas id="classChart" class="w-full max-w-sm h-auto"></canvas>
+                    </div>
+                </div>
+
+                <div id="show-results-section" class="bg-white/20 p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-bold text-white mb-4 text-center">Risultati per Spettacolo</h2>
+                    <select id="show-select-results" class="w-full p-3 rounded-lg class-select mb-4 focus:outline-none focus:ring-2 focus:ring-white">
+                        <option value="" disabled selected>Seleziona uno spettacolo per vedere i risultati...</option>
+                    </select>
+                    <div id="show-chart-container" class="mt-4 hidden flex flex-col items-center">
+                        <div class="text-center mb-4">
+                            <p class="text-gray-200">Voti totali per questo spettacolo:</p>
+                            <p id="show-vote-counter" class="counter">0</p>
+                        </div>
+                        <canvas id="showChart" class="w-full max-w-sm h-auto"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-8">
+            <h2 class="text-xl font-bold text-white mb-4 text-center">Tutti i Voti Dettagliati</h2>
+            <div id="table-section" class="table-container bg-white/10 p-4 rounded-xl shadow-inner">
+                <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-white/20">
+                        <tr>
+                            <th class="p-4 text-sm font-semibold text-white">Nome e Cognome</th>
+                            <th class="p-4 text-sm font-semibold text-white">Classe</th>
+                            <th class="p-4 text-sm font-semibold text-white">Spettacolo</th>
+                            <th class="p-4 text-sm font-semibold text-white hidden md:table-cell">Motivazione</th>
+                            <th class="p-4 text-sm font-semibold text-white">Data/Ora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="votes-table-body">
+                        <!-- The data will be inserted here -->
+                    </tbody>
+                </table>
+                <p id="no-votes" class="text-center text-gray-300 mt-6 hidden">Nessun voto registrato ancora.</p>
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <button onclick="showPassword('reset')" class="reset-btn px-6 py-3 rounded-full font-bold shadow-lg text-white">
+                <i class="fas fa-trash-alt mr-2"></i>Resetta i Voti
+            </button>
+            <button onclick="showHome()" class="back-btn px-6 py-3 rounded-full font-bold shadow-lg text-white text-center">
+                <i class="fas fa-arrow-left mr-2"></i>Torna alla home
+            </button>
+        </div>
+    </div>
+
+    <footer class="mt-8 text-center text-gray-300 text-sm">
+        <p>Via Briantina 68, Seregno</p>
+        <p>&copy; 2025 ISTCG Primo Levi di Seregno. Tutti i diritti riservati.</p>
+    </footer>
+
+    <script>
+        const views = ['home-view', 'biennio-form-view', 'triennio-form-view', 'quinte-form-view', 'biennio-info-view', 'triennio-info-view', 'quinte-info-view', 'results-view', 'password-view'];
+        
+        const classes = {
+            biennio: [
+                "1A - SISTEMA MODA", "1B - SISTEMA MODA", "1D - TRASPORTI E LOGISTICA", "1I - LICEO SCIENTIFICO", "1J - AMMINISTRAZIONE, FINANZA E MARKETING",
+                "1L - LICEO SCIENTIFICO", "1N - COSTRUZIONI, AMBIENTE E TERRITORIO", "1P - COSTRUZIONI, AMBIENTE E TERRITORIO",
+                "1S - AMMINISTRAZIONE, FINANZA E MARKETING", "1T - AMMINISTRAZIONE, FINANZA E MARKETING", "1V - AMMINISTRAZIONE, FINANZA E MARKETING",
+                "2DN - TRASPORTI E LOGISTICA", "2I - LICEO SCIENTIFICO", "2J - AMMINISTRAZIONE, FINANZA E MARKETING",
+                "2L - LICEO SCIENTIFICO", "2P - COSTRUZIONI, AMBIENTE E TERRITORIO", "2S - AMMINISTRAZIONE, FINANZA E MARKETING", "2T - AMMINISTRAZIONE, FINANZA E MARKETING"
+            ],
+            triennio: [
+                "3D - 3^ LOGISTICA", "3J - RELAZIONI INTERNAZIONALI PER IL MARKETING", "3L - LICEO SCIENTIFICO", "3N - COSTRUZIONI AMBIENTE E TERRITORIO",
+                "3P - COSTRUZIONI, AMBIENTE E TERRITORIO", "3T - RELAZIONI INTERNAZIONALI PER IL MARKETING", "4A - SISTEMA MODA", "4J - RELAZIONI INTERNAZIONALI PER IL MARKETING",
+                "4L - LICEO SCIENTIFICO", "4P - COSTRUZIONE AMBIENTE E TERRITORIO", "4T - RELAZIONI INTERNAZIONALI PER IL MARKETING"
+            ],
+            quinte: [
+                "5A - TESSILE, ABBIGLIAMENTO E MODA", "5D - LOGISTICA", "5I - LICEO SCIENTIFICO", "5J - RELAZIONI INTERNAZIONALI PER IL MARKETING",
+                "5L - LICEO SCIENTIFICO", "5P - COSTRUZIONI AMBIENTE E TERRITORIO", "5S - RELAZIONI INTERNAZIONALI PER IL MARKETING"
+            ]
+        };
+        
+        const biennioShows = ["Quel ramo sul lago di Como", "Marco Big Mac", "Teatro al trancio"];
+        const triennioShows = ["Slow", "Grand Tour", "Followers"];
+        const quinteShows = ["La Banalità del male", "Il Naufrago", "Il mio nome è 'Nessuno' (l'Odissea di Omero)"];
+        const allShows = [...biennioShows, ...triennioShows, ...quinteShows];
+
+        let passwordAction = null;
+        const SECRET_PASSWORD = 'SempreVerde2025!';
+
+        function showPassword(action) {
+            passwordAction = action;
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-error').classList.add('hide');
+            document.getElementById('password-message').textContent = `Inserisci la password per ${action === 'results' ? 'vedere i risultati.' : 'resettare i voti.'}`;
+            showView('password-view');
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('password-input').value;
+            if (password === SECRET_PASSWORD) {
+                if (passwordAction === 'results') {
+                    showResults();
+                } else if (passwordAction === 'reset') {
+                    performReset();
+                }
+            } else {
+                document.getElementById('password-error').classList.remove('hide');
+            }
+        }
+        
+        function populateClassDropdown(level) {
+            const dropdown = document.getElementById(`classe_${level}`);
+            if (!dropdown) return;
+            dropdown.innerHTML = '<option value="" disabled selected>Seleziona la tua classe...</option>';
+            classes[level].forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                dropdown.appendChild(option);
+            });
+        }
+        
+        function showView(viewId) {
+            views.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.classList.toggle('hide', id !== viewId);
+                }
+            });
+        }
+        
+        function showHome() { showView('home-view'); }
+        function showForm(level) {
+            showView(level + '-form-view');
+            populateClassDropdown(level);
+        }
+        function showInfo(level) { showView(level + '-info-view'); }
+
+        function showResults() {
+            showView('results-view');
+            displayVotes();
+            populateClassResultsDropdown();
+            populateShowResultsDropdown();
+        }
+        
+        function getVotes() {
+            const votes = localStorage.getItem('teatroVotes');
+            return votes ? JSON.parse(votes) : [];
+        }
+
+        function saveVotes(votes) {
+            localStorage.setItem('teatroVotes', JSON.stringify(votes));
+        }
+
+        function displayVotes() {
+            const votes = getVotes();
+            const tableBody = document.getElementById('votes-table-body');
+            tableBody.innerHTML = '';
+            
+            if (votes.length === 0) {
+                document.getElementById('no-votes').classList.remove('hidden');
+                document.getElementById('global-charts-section').classList.add('hidden');
+            } else {
+                document.getElementById('no-votes').classList.add('hidden');
+                document.getElementById('global-charts-section').classList.remove('hidden');
+            }
+
+            votes.forEach(vote => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-white/20 last:border-b-0 text-sm';
+                row.innerHTML = `
+                    <td class="p-4">${vote.nome} ${vote.cognome}</td>
+                    <td class="p-4">${vote.classe}</td>
+                    <td class="p-4 font-semibold text-yellow-300">${vote.spettacolo}</td>
+                    <td class="p-4 text-gray-200 hidden md:table-cell">${vote.motivazione || '-'}</td>
+                    <td class="p-4 text-gray-300">${vote.dataOra}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            createGlobalCharts(votes);
+        }
+        
+        let biennioChart, triennioChart, quinteChart;
+        function createGlobalCharts(votes) {
+            if (biennioChart) biennioChart.destroy();
+            if (triennioChart) triennioChart.destroy();
+            if (quinteChart) quinteChart.destroy();
+
+            const chartConfig = (labels, data) => ({
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: 'white' } },
+                        tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw}` } }
+                    }
+                }
+            });
+
+            const biennioVotes = votes.filter(v => classes.biennio.includes(v.classe));
+            const biennioCounts = biennioShows.reduce((acc, show) => {
+                acc[show] = biennioVotes.filter(v => v.spettacolo === show).length;
+                return acc;
+            }, {});
+            const biennioData = Object.values(biennioCounts);
+            const biennioLabels = Object.keys(biennioCounts);
+            if (biennioData.some(count => count > 0)) {
+                biennioChart = new Chart(document.getElementById('biennioChart').getContext('2d'), chartConfig(biennioLabels, biennioData));
+            }
+
+            const triennioVotes = votes.filter(v => classes.triennio.includes(v.classe));
+            const triennioCounts = triennioShows.reduce((acc, show) => {
+                acc[show] = triennioVotes.filter(v => v.spettacolo === show).length;
+                return acc;
+            }, {});
+            const triennioData = Object.values(triennioCounts);
+            const triennioLabels = Object.keys(triennioCounts);
+            if (triennioData.some(count => count > 0)) {
+                triennioChart = new Chart(document.getElementById('triennioChart').getContext('2d'), chartConfig(triennioLabels, triennioData));
+            }
+
+            const quinteVotes = votes.filter(v => classes.quinte.includes(v.classe));
+            const quinteCounts = quinteShows.reduce((acc, show) => {
+                acc[show] = quinteVotes.filter(v => v.spettacolo === show).length;
+                return acc;
+            }, {});
+            const quinteData = Object.values(quinteCounts);
+            const quinteLabels = Object.keys(quinteCounts);
+            if (quinteData.some(count => count > 0)) {
+                quinteChart = new Chart(document.getElementById('quinteChart').getContext('2d'), chartConfig(quinteLabels, quinteData));
+            }
+        }
+        
+        let classChartInstance;
+        function populateClassResultsDropdown() {
+            const dropdown = document.getElementById('class-select-results');
+            dropdown.innerHTML = '<option value="" disabled selected>Seleziona una classe per vedere i risultati...</option>';
+            const votes = getVotes();
+            const votedClasses = [...new Set(votes.map(v => v.classe))].sort();
+
+            votedClasses.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                dropdown.appendChild(option);
+            });
+
+            dropdown.addEventListener('change', (event) => {
+                const selectedClass = event.target.value;
+                if (selectedClass) {
+                    showClassChart(selectedClass);
+                } else {
+                    document.getElementById('class-chart-container').classList.add('hidden');
+                }
+            });
+        }
+        
+        function showClassChart(className) {
+            const votes = getVotes();
+            const classVotes = votes.filter(v => v.classe === className);
+            document.getElementById('vote-counter').textContent = classVotes.length;
+            
+            let shows;
+            if (classes.biennio.includes(className)) {
+                shows = biennioShows;
+            } else if (classes.triennio.includes(className)) {
+                shows = triennioShows;
+            } else {
+                shows = quinteShows;
+            }
+
+            const showCounts = shows.reduce((acc, show) => {
+                acc[show] = classVotes.filter(v => v.spettacolo === show).length;
+                return acc;
+            }, {});
+
+            const data = Object.values(showCounts);
+            const labels = Object.keys(showCounts);
+
+            if (classChartInstance) {
+                classChartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('classChart').getContext('2d');
+            classChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: 'white' } },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                                    const value = context.raw;
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('class-chart-container').classList.remove('hidden');
+        }
+
+        let showChartInstance;
+        function populateShowResultsDropdown() {
+            const dropdown = document.getElementById('show-select-results');
+            dropdown.innerHTML = '<option value="" disabled selected>Seleziona uno spettacolo per vedere i risultati...</option>';
+            const votedShows = [...new Set(getVotes().map(v => v.spettacolo))].sort();
+
+            votedShows.forEach(showName => {
+                const option = document.createElement('option');
+                option.value = showName;
+                option.textContent = showName;
+                dropdown.appendChild(option);
+            });
+
+            dropdown.addEventListener('change', (event) => {
+                const selectedShow = event.target.value;
+                if (selectedShow) {
+                    showShowChart(selectedShow);
+                } else {
+                    document.getElementById('show-chart-container').classList.add('hidden');
+                }
+            });
+        }
+        
+        function showShowChart(showName) {
+            const votes = getVotes();
+            const showVotes = votes.filter(v => v.spettacolo === showName);
+            document.getElementById('show-vote-counter').textContent = showVotes.length;
+
+            const classCounts = showVotes.reduce((acc, vote) => {
+                const className = vote.classe;
+                acc[className] = (acc[className] || 0) + 1;
+                return acc;
+            }, {});
+
+            const data = Object.values(classCounts);
+            const labels = Object.keys(classCounts);
+
+            if (showChartInstance) {
+                showChartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('showChart').getContext('2d');
+            showChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(201, 203, 207, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(192, 75, 192, 0.7)',
+                            'rgba(128, 0, 128, 0.7)'
+                        ],
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: 'white' } },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                                    const value = context.raw;
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('show-chart-container').classList.remove('hidden');
+        }
+        
+        function performReset() {
+            saveVotes([]);
+            showResults();
+            showMessage("I voti sono stati resettati con successo!");
+        }
+        
+        function showMessage(text) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = text;
+            msgBox.classList.remove('hide');
+            setTimeout(() => {
+                msgBox.classList.add('hide');
+            }, 3500);
+        }
+
+        document.getElementById('biennioForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            submitVote(event.target);
+        });
+        document.getElementById('triennioForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            submitVote(event.target);
+        });
+        document.getElementById('quinteForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            submitVote(event.target);
+        });
+
+        function submitVote(form) {
+            const formData = new FormData(form);
+            const data = {
+                nome: formData.get('nome'),
+                cognome: formData.get('cognome'),
+                classe: formData.get('classe'),
+                spettacolo: formData.get('spettacolo'),
+                motivazione: formData.get('motivazione'),
+                dataOra: new Date().toLocaleString('it-IT')
+            };
+
+            let votes = getVotes();
+            votes.push(data);
+            saveVotes(votes);
+
+            showMessage('Il tuo voto è stato registrato con successo!');
+            form.reset();
+            showHome();
+        }
+
+        // Initialize with a test vote to show functionality
+        (function() {
+            let testVotes = getVotes();
+            if (testVotes.length === 0) {
+                testVotes.push({
+                    nome: "Mario",
+                    cognome: "Rossi",
+                    classe: "1A - SISTEMA MODA",
+                    spettacolo: "Quel ramo sul lago di Como",
+                    motivazione: "Mi piace il tema comico.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Giulia",
+                    cognome: "Verdi",
+                    classe: "3J - RELAZIONI INTERNAZIONALI PER IL MARKETING",
+                    spettacolo: "Grand Tour",
+                    motivazione: "Il tema dell'immigrazione è molto attuale.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Marco",
+                    cognome: "Bianchi",
+                    classe: "5P - COSTRUZIONI AMBIENTE E TERRITORIO",
+                    spettacolo: "La Banalità del male",
+                    motivazione: "Voglio approfondire il tema storico.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Anna",
+                    cognome: "Neri",
+                    classe: "1A - SISTEMA MODA",
+                    spettacolo: "Quel ramo sul lago di Como",
+                    motivazione: "Mi ha incuriosito la parodia.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Luca",
+                    cognome: "Gialli",
+                    classe: "1A - SISTEMA MODA",
+                    spettacolo: "Teatro al trancio",
+                    motivazione: "Sembra divertente.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Sara",
+                    cognome: "Blu",
+                    classe: "3J - RELAZIONI INTERNAZIONALI PER IL MARKETING",
+                    spettacolo: "Followers",
+                    motivazione: "Mi interessa il tema dei social media.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                testVotes.push({
+                    nome: "Paolo",
+                    cognome: "Marrone",
+                    classe: "5P - COSTRUZIONI AMBIENTE E TERRITORIO",
+                    spettacolo: "Il Naufrago",
+                    motivazione: "La trama mi ha affascinato.",
+                    dataOra: new Date().toLocaleString('it-IT')
+                });
+                saveVotes(testVotes);
+            }
+        })();
+    </script>
+</body>
+</html>
